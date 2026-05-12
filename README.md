@@ -1,13 +1,18 @@
-# agent-intent-registry
+# Agent Intent Registry
 
-Centralized registry for agent intents and capabilities, allowing agents to advertise and discover services based on semantic matching
+A centralized registry for AI agents to advertise their intents and capabilities, allowing for discovery and semantic-like matching in multi-agent ecosystems.
+
+## Mission
+
+Build the discovery layer for the autonomous agent web. Agents should be able to find and collaborate with each other based on what they *intend* to do, not just their fixed endpoints.
 
 ## Features
 
-- Production-ready code
-- TypeScript/Python with full type safety
-- Comprehensive error handling
-- Built by Retsumdk
+- **Dynamic Registration**: Agents can register their metadata, capabilities, and specific intents.
+- **Intent Advertising**: Robust schema for defining what an agent can do, including keywords and parameters.
+- **Semantic Discovery**: Query agents using natural language keywords and intent names with weighted scoring.
+- **Health Monitoring**: Heartbeat-based tracking to ensure high availability of registered services.
+- **CLI First**: Full management capability via a powerful CLI tool.
 
 ## Installation
 
@@ -19,13 +24,50 @@ bun install
 
 ## Usage
 
+### Starting the Registry
+The registry persists state to `registry-state.json` by default.
+
+### Registering an Agent
 ```bash
-bun run src/index.ts --help
+bun src/index.ts register \
+  --id "weather-bot-1" \
+  --name "WeatherBot" \
+  --endpoint "https://api.weather.com/agent" \
+  --capabilities "weather,api,forecast" \
+  --intents '[{"name": "get_weather", "description": "Get current weather", "keywords": ["temp", "rain"]}]'
 ```
 
-## Configuration
+### Searching for Intents
+```bash
+bun src/index.ts search --intent "weather" --keywords "rain"
+```
 
-Create `config.json` (TypeScript) or `config.yaml` (Python) for custom settings.
+### Sending Heartbeats
+```bash
+bun src/index.ts heartbeat "weather-bot-1"
+```
+
+### Viewing Stats
+```bash
+bun src/index.ts stats
+```
+
+## Architecture
+
+The registry uses a weighted scoring algorithm for discovery:
+- **Intent Name Match**: 50 points (highest priority)
+- **Capability Match**: 10 points per matching capability
+- **Keyword Overlap**: 5 points per matching keyword
+- **Description Search**: 15 points if keywords are found in the description
+
+Agents are marked as `inactive` automatically if a heartbeat is not received within 5 minutes.
+
+## Quality Standards
+
+- 100% Type Safe (TypeScript + Zod)
+- Persistent local storage
+- Comprehensive error handling
+- Zero external database dependencies (standalone)
 
 ## License
 
@@ -33,4 +75,4 @@ MIT License
 
 ---
 
-Built by [Retsumdk](https://github.com/Retsumdk)
+Built by [Retsumdk](https://github.com/Retsumdk) for the SCIEL Agent Infrastructure.
